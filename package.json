@@ -1,0 +1,67 @@
+{
+  "name": "remark-picture",
+  "description": "A Remark plugin that converts Markdown `<img>` elements into modern `<picture>` elements",
+  "version": "1.0.0",
+  "type": "module",
+  "author": "Anatoly Nechaev <https://github.com/fxxr>",
+  "license": "MIT",
+  "homepage": "https://github.com/fxxr/remark-picture",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/fxxr/remark-picture.git"
+  },
+  "keywords": [
+    "remark",
+    "unified",
+    "remark-plugin",
+    "markdown",
+    "plugin",
+    "html",
+    "picture",
+    "responsive-images",
+    "webp",
+    "avif",
+    "image-optimization",
+    "mdast",
+    "rehype",
+    "static-site-generator",
+    "ssg"
+  ],
+  "bugs": {
+    "url": "https://github.com/fxxr/remark-picture/issues"
+  },
+  "module": "./dist/remark-picture.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/remark-picture.js",
+      "types": "./dist/index.d.ts"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc && vite build",
+    "test": "vitest"
+  },
+  "devDependencies": {
+    "@microsoft/api-extractor": "^7.54.0",
+    "@types/mdast": "^4.0.4",
+    "@types/node": "^24.0.7",
+    "mdast-util-to-hast": "^13.2.0",
+    "node-html-parser": "^7.0.1",
+    "rehype-stringify": "^10.0.1",
+    "remark-parse": "^11.0.0",
+    "remark-rehype": "^11.1.2",
+    "typescript": "~5.8.3",
+    "unified": "^11.0.5",
+    "unplugin-dts": "^1.0.0-beta.0",
+    "vite": "7.1.11",
+    "vite-plugin-dts": "^4.5.4",
+    "vitest": "^3.2.4"
+  },
+  "peerDependencies": {
+    "unist-util-visit": "^5.0.0"
+  }
+}

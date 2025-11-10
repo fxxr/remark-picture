@@ -1,0 +1,1 @@
+Text with an ![Icon](icon.png).
