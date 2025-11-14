@@ -67,7 +67,13 @@ export class PictureBuilderImpl implements PictureBuilder {
         image.data ??= {}
         image.data.hProperties ??= {}
         if (sourceUrls.length === 1) {
-          image.data.hProperties.src = sourceUrls[0]
+          if (this.imagePixelDensity > 1) {
+            image.data.hProperties.srcset = sourceUrls[0]
+            image.data.hProperties.src = undefined
+          }
+          else {
+            image.data.hProperties.src = sourceUrls[0]
+          }
         }
         else if (sourceUrls.length > 1) {
           image.data.hProperties.srcset = sourceUrls.join(', ')
@@ -75,7 +81,9 @@ export class PictureBuilderImpl implements PictureBuilder {
         }
       }
     }
-    applyPixelDensity(image, this.imagePixelDensity)
+    if (!image.data?.hProperties?.srcset) {
+      applyPixelDensity(image, this.imagePixelDensity)
+    }
 
     return {
       type: 'picture',

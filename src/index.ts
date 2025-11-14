@@ -5,20 +5,19 @@ import {destructUrl, isImage, isPicture, toPixelDensityArray, validateOptions} f
 import {PictureBuilderImpl} from './builder.ts'
 
 
-function imageToPictureConverter(media?: Media, pixelDensity?: PixelDensity): (sourceExtensions: ImageExtension[], b: PictureBuilder) => Picture | PictureBuilder | undefined {
+function imageToPictureConverter(media?: Media, commonPixelDensity?: PixelDensity): (sourceExtensions: ImageExtension[], b: PictureBuilder) => Picture | PictureBuilder | undefined {
   return (sourceExtensions: ImageExtension[], b: PictureBuilder) => {
     if (media) {
       for (const [, mediaValues] of Object.entries(media)) {
         const {query, urlTemplate, pixelDensity} = mediaValues
-        const pixelDensities: PixelDensity[] = toPixelDensityArray(pixelDensity)
+        const pixelDensities: PixelDensity[] = toPixelDensityArray(pixelDensity ?? commonPixelDensity)
         for (const ext of sourceExtensions) {
           b.addSourceWithMedia(urlTemplate, ext, pixelDensities, query)
         }
       }
     }
     else {
-      b.setImagePixelDensity(pixelDensity ?? 1)
-      sourceExtensions.forEach(ext => b.addSourceWithExtension(ext, pixelDensity))
+      sourceExtensions.forEach(ext => b.addSourceWithExtension(ext, commonPixelDensity))
     }
     return b
   }
@@ -65,6 +64,9 @@ export default function remarkPicturePlugin(options: Options = {}) {
             const builder = new PictureBuilderImpl(node, urlValues)
             if (opts.imageUrlTemplate) {
               builder.setImageUrlTemplate(opts.imageUrlTemplate)
+            }
+            if (opts.pixelDensity) {
+              builder.setImagePixelDensity(opts.pixelDensity ?? 1)
             }
             const defaultConverter: DefaultImageToPicture = () => getConverter()(sourceExtensions, builder)
             const picture: Picture | PictureBuilder | undefined = opts.imageToPicture ?

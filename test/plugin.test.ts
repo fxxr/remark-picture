@@ -67,6 +67,12 @@ const mediaDevices = {
   }
 }
 
+const mediaBasicOpts: Options = {
+  media: mediaBasic,
+  formatMapping: {png: ['png']},
+  imageUrlTemplate: '{basename}-narrow.{ext}'
+}
+
 const customAndDefaultConverter: ImageToPicture = (image: Image, b: PictureBuilder, defaultConverter: DefaultImageToPicture) => {
   if (image.url.startsWith('custom-images/')) {
     b.setImageUrlTemplate('images/desktop/{basename}.{ext}')
@@ -83,6 +89,7 @@ test('Basic', checkTestCase('basic'))
 test('Inline', checkTestCase('inline'))
 test('Customized', checkTestCase('custom', {formatMapping: {jpg: ['jxl', 'png']}}))
 test('Common pixel density', checkTestCase('common_pixel_density', {pixelDensity: 2}))
-test('Media Basic', checkTestCase('media_basic', {media: mediaBasic, formatMapping: {png: ['png']}, imageUrlTemplate: '{basename}-narrow.{ext}'}))
+test('Media Basic', checkTestCase('media_basic', mediaBasicOpts))
 test('Media Devices', checkTestCase('media_devices', {media: mediaDevices}))
+test('Media Default Density', checkTestCase('media_density', {...mediaBasicOpts, pixelDensity: 2}))
 test('Custom and Default', checkTestCase('custom_and_default', {imageToPicture: customAndDefaultConverter}))
