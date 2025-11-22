@@ -8,7 +8,7 @@ import rehypeStringify from 'rehype-stringify'
 import {parse as parseHtml} from 'node-html-parser'
 import remarkPicture from '../src/index'
 import type {Image} from 'mdast'
-import type {PictureBuilder, DefaultImageToPicture, ImageToPicture, Options} from '../src/types'
+import type {PictureBuilder, ConvertFn, ImageToPicture, Options} from '../src'
 
 
 function normalizeHtml(html: string): string {
@@ -67,13 +67,28 @@ const mediaDevices = {
   }
 }
 
+const adaptiveOpts: Options = {
+  formatMapping: {png: ['webp']},
+  media: {
+    mobile: {
+      query: '(max-width: 480px)',
+      urlTemplate: '{dir}mobile/{basename}-{pd}x.{ext}',
+      pixelDensity: [2, 3]
+    },
+    desktop: {
+      query: '(min-width: 481px)',
+      urlTemplate: '{basepath}.{ext}'
+    }
+  }
+}
+
 const mediaBasicOpts: Options = {
   media: mediaBasic,
   formatMapping: {png: ['png']},
   imageUrlTemplate: '{basename}-narrow.{ext}'
 }
 
-const customAndDefaultConverter: ImageToPicture = (image: Image, b: PictureBuilder, defaultConverter: DefaultImageToPicture) => {
+const customAndDefaultConverter: ImageToPicture = (image: Image, convert: ConvertFn, b: PictureBuilder) => {
   if (image.url.startsWith('custom-images/')) {
     b.setImageUrlTemplate('images/desktop/{basename}.{ext}')
     b.addSourceWithMedia('images/mobile/{basename}-{pd}x.{ext}', 'webp', [2, 3], '(max-width: 480px)')
@@ -81,7 +96,16 @@ const customAndDefaultConverter: ImageToPicture = (image: Image, b: PictureBuild
     return b
   }
   else {
-    return defaultConverter()
+    return convert()
+  }
+}
+
+const customMediaConverter: ImageToPicture = (image: Image, convert: ConvertFn) => {
+  if (image.url.startsWith('adaptive-images/')) {
+    return convert(adaptiveOpts)
+  }
+  else {
+    return convert()
   }
 }
 
@@ -93,3 +117,4 @@ test('Media Basic', checkTestCase('media_basic', mediaBasicOpts))
 test('Media Devices', checkTestCase('media_devices', {media: mediaDevices}))
 test('Media Default Density', checkTestCase('media_density', {...mediaBasicOpts, pixelDensity: 2}))
 test('Custom and Default', checkTestCase('custom_and_default', {imageToPicture: customAndDefaultConverter}))
+test('Custom Media', checkTestCase('custom_media', {imageToPicture: customMediaConverter, pixelDensity: 2}))

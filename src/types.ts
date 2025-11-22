@@ -44,8 +44,8 @@ export interface PictureBuilder {
   build(): Picture
 }
 
-export type DefaultImageToPicture = () => Picture | PictureBuilder | undefined
-export type ImageToPicture = (image: Image, pictureBuilder: PictureBuilder, defaultConverter: DefaultImageToPicture) => Picture | PictureBuilder | undefined
+export type ConvertFn = (options?: Options) => Picture | PictureBuilder | undefined
+export type ImageToPicture = (image: Image, convert: ConvertFn, pictureBuilder: PictureBuilder) => Picture | PictureBuilder | undefined
 export type PixelDensity = number
 export type UrlValues = {dir: string, basename: string, originalExt: ImageExtension}
 export type ReplacementValues = UrlValues & {ext: ImageExtension, basepath: string, pd: number}

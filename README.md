@@ -115,12 +115,12 @@ console.log(String(file))
 ## ⚙️ Options
 
 | Option             | Type                                                     | Default                    | Description                                                                |
-| ------------------ | -------------------------------------------------------- | -------------------------- | -------------------------------------------------------------------------- |
+| ------------------ |----------------------------------------------------------| -------------------------- | -------------------------------------------------------------------------- |
 | `formatMapping`    | `Record<ImageExtension, ImageExtension[]>`               | `{ jpg/png → avif, webp }` | Defines which formats to generate from which source                        |
 | `media`            | `Record<string, { urlTemplate, query?, pixelDensity? }>` | –                          | Define responsive sources (e.g. mobile vs desktop)                         |
 | `pixelDensity`     | `number`                                                 | `1`                        | Default pixel density multiplier                                           |
 | `imageUrlTemplate` | `string`                                                 | –                          | Template for generated image URLs, e.g. `"/images/{basename}@{pd}x.{ext}"` |
-| `imageToPicture`   | `(image, builder, defaultConverter) => Picture`          | –                          | Custom function for full control over generation                           |
+| `imageToPicture`   | `(image, convert, pictureBuilder) => Picture`            | –                          | Custom function for full control over generation                           |
 
 ## 🔧 URL Templating
 
@@ -146,16 +146,36 @@ imageUrlTemplate: "/cdn/{basename}@{pd}x.{ext}"
 You can fully control how `<picture>` elements are generated:
 
 ```ts
-function customImageToPicture(image, builder, defaultConverter) {
-  if (image.url.includes('icon')) {
-    // Skip conversion for icons
-    return undefined
+const adaptiveOptions: Options = {
+  formatMapping: {png: ['webp']},
+  media: {
+    mobile: {
+      query: '(max-width: 480px)',
+      urlTemplate: '{dir}mobile/{basename}-{pd}x.{ext}',
+      pixelDensity: [2, 3]
+    },
+    desktop: {
+      query: '(min-width: 481px)',
+      urlTemplate: '{basepath}.{ext}'
+    }
   }
-  // Use default behavior
-  return defaultConverter()
 }
 
-.use(remarkPicture, {imageToPicture: customImageToPicture})
+function customImageToPicture(image: Image, convert: ConvertFn): Picture | PictureBuilder | undefined {
+  if (image.url.includes('icon')) {
+    // skip conversion for icons
+    return undefined
+  }
+  if (image.url.startsWith('adaptive-images/')) {
+    // use custom options
+    return convert(adaptiveOptions)
+  }
+  // use default behavior
+  return convert()
+}
+
+...
+use(remarkPicture, {imageToPicture: customImageToPicture})
 ```
 
 ## 🧰 Default Format Mapping

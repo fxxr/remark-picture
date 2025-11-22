@@ -1,7 +1,7 @@
 {
   "name": "remark-picture",
   "description": "A Remark plugin that converts Markdown `<img>` elements into modern `<picture>` elements",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "type": "module",
   "author": "Anatoly Nechaev <https://github.com/fxxr>",
   "license": "MIT",

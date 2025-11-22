@@ -7,6 +7,7 @@ import type {
   ImageExtension,
   MediaQuery,
   MimeType,
+  Options,
   Picture,
   PictureBuilder,
   PictureSource,
@@ -15,7 +16,7 @@ import type {
   UrlValues
 } from './types.ts'
 import type {Image} from 'mdast'
-import {replaceExtension} from './utils.ts'
+import {destructUrl, replaceExtension} from './utils.ts'
 
 export class PictureBuilderImpl implements PictureBuilder {
   private readonly image: Image
@@ -25,11 +26,21 @@ export class PictureBuilderImpl implements PictureBuilder {
   private imagePixelDensity: PixelDensity = 1
 
 
-  constructor(image: Image, urlValues: UrlValues) {
+  constructor(image: Image) {
     this.image = image
     this.sources = []
-    this.urlValues = urlValues
+    this.urlValues = getUrlValues(image.url)
     this.imageUrlTemplate = undefined
+  }
+
+  applyOptions(options: Options): PictureBuilder {
+    if (options.pixelDensity) {
+      this.setImagePixelDensity(options.pixelDensity)
+    }
+    if (options.imageUrlTemplate) {
+      this.setImageUrlTemplate(options.imageUrlTemplate)
+    }
+    return this
   }
 
   addSource(source: PictureSource): PictureBuilder {
@@ -146,6 +157,11 @@ function replaceValues(urlTemplate: string, replacementValues: ReplacementValues
     result = result.replaceAll(`{${key}}`, String(value))
   }
   return result
+}
+
+function getUrlValues(url: string) {
+  const [dir, basename, originalExt] = destructUrl(url)
+  return {dir, basename, originalExt: originalExt ?? 'png'}
 }
 
 export function appendPixelDensity(pixelDensity: number, url: string): string {
